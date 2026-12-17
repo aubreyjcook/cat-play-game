@@ -31,9 +31,10 @@ export default function GameCanvas({ bridgeRef }: Props) {
       scene: [MainScene],
     })
 
-    const scene = game.scene.getScene('MainScene') as MainScene
-    scene.bridge = bridgeRef.current
-    bridgeRef.current.ensureAudio = () => scene.audio.ensure()
+    // Phaser instantiates scenes asynchronously during boot, so share the
+    // bridge through the global registry (available right away) and have the
+    // scene pick it up in its create() method.
+    game.registry.set('bridge', bridgeRef.current)
 
     return () => {
       game.destroy(true)

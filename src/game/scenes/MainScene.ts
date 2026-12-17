@@ -5,9 +5,17 @@ import { CatAudio } from '../audio'
 import { drawCritter } from '../draw'
 import { bounds, isPeekMode, makeCritter, updateCritter } from '../objects/Critter'
 import type { Critter, World } from '../objects/Critter'
+import { defaultSettings } from '../settings'
 
 export class MainScene extends Phaser.Scene {
-  bridge!: GameBridge
+  bridge: GameBridge = {
+    settings: defaultSettings(),
+    phase: 'menu',
+    started: false,
+    onCatch: () => {},
+    onSessionEnd: () => {},
+    ensureAudio: () => {},
+  }
   audio = new CatAudio()
 
   private critters: Critter[] = []
@@ -28,6 +36,10 @@ export class MainScene extends Phaser.Scene {
   }
 
   create() {
+    const injected = this.registry.get('bridge') as GameBridge | undefined
+    if (injected) this.bridge = injected
+    this.bridge.ensureAudio = () => this.audio.ensure()
+
     this.foodGfx = this.add.graphics().setDepth(1)
     this.partsGfx = this.add.graphics().setDepth(10)
 
