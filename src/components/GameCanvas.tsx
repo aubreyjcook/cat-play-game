@@ -1,9 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MutableRefObject } from 'react'
 import Phaser from 'phaser'
 import { MainScene } from '../game/scenes/MainScene'
-import { BACKGROUND_COLOR, GAME_HEIGHT, GAME_WIDTH, MAX_POINTERS } from '../game/config'
+import type { GameBridge } from '../game/types'
 
-export default function GameCanvas() {
+interface Props {
+  bridgeRef: MutableRefObject<GameBridge>
+}
+
+export default function GameCanvas({ bridgeRef }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -13,24 +17,28 @@ export default function GameCanvas() {
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent,
-      backgroundColor: BACKGROUND_COLOR,
+      backgroundColor: 0x0b1a3a,
       disableContextMenu: true,
       banner: false,
       scale: {
         mode: Phaser.Scale.RESIZE,
-        width: GAME_WIDTH,
-        height: GAME_HEIGHT,
+        width: 800,
+        height: 600,
       },
       input: {
-        activePointers: MAX_POINTERS,
+        activePointers: 10,
       },
       scene: [MainScene],
     })
 
+    const scene = game.scene.getScene('MainScene') as MainScene
+    scene.bridge = bridgeRef.current
+    bridgeRef.current.ensureAudio = () => scene.audio.ensure()
+
     return () => {
       game.destroy(true)
     }
-  }, [])
+  }, [bridgeRef])
 
   return (
     <div
